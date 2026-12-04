@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IFSTempe Daily Report</title>
+<style>
+:root{color-scheme:light;--ink:#1a1a1a;--mute:#5f6670;--line:#d9dce1;--blue:#003399;--yel:#ffcc00;--ok:#1f7a4d;--bad:#b3261e;--nabg:#eef0f3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+header{margin:0 -14px 14px;padding:14px;border-bottom:3px solid var(--yel)}
+h1{font-size:22px;margin:0 0 2px;color:var(--blue);letter-spacing:-.01em}
+.sub{margin:0;color:var(--mute);font-size:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;margin:0 0 12px}
+h2{font-size:16px;margin:0 0 10px;color:var(--blue)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row+.row{margin-top:12px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.pre{position:relative}
+.pre b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--mute)}
+.pre input{padding-left:26px}
+.day{margin-top:8px;font-weight:700;color:var(--blue)}
+.var{margin-top:10px;font-weight:600;min-height:22px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--nabg);border-radius:6px;padding:12px;user-select:text}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:6px;cursor:pointer}
+.p{width:100%;border:0;background:var(--yel);color:var(--blue)}
+.s{width:100%;margin-top:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue)}
+.c{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--mute)}
+#msg{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:600;color:var(--ok)}
+#msg.bad{color:var(--bad)}
+.h{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.h:first-of-type{border-top:0}
+.h button{min-height:44px;border:0;background:transparent;text-align:left;color:var(--ink);font-weight:600;flex:1}
+.h button.x{flex:0 0 44px;text-align:center;color:var(--mute);font-size:20px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#003399">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Report">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Daily Report</h1><p class="sub">Enter the day’s figures, then save or copy the report.</p></header>
+
+<div class="card">
+<label for="date">Date</label>
+<input id="date" type="date">
+<div class="day" id="day"></div>
+</div>
+
+<div class="card">
+<h2>Sales</h2>
+<div class="row">
+<div><label for="forecast">Sales forecast</label><div class="pre"><b>$</b><input id="forecast" type="number" inputmode="decimal" step="any" min="0"></div></div>
+<div><label for="actual">Actual sales</label><div class="pre"><b>$</b><input id="actual" type="number" inputmode="decimal" step="any" min="0"></div></div>
+</div>
+<div class="var" id="var"></div>
+</div>
+
+<div class="card">
+<h2>Customers</h2>
+<div class="row">
+<div><label for="atv">ATV</label><div class="pre"><b>$</b><input id="atv" type="number" inputmode="decimal" step="any" min="0"></div></div>
+<div><label for="atvi">ATV index</label><input id="atvi" type="number" inputmode="decimal" step="any"></div>
+</div>
+<div class="row">
+<div><label for="vis">Number of visitors</label><input id="vis" type="number" inputmode="numeric" step="1" min="0"></div>
+<div><label for="visi">Visitors index</label><input id="visi" type="number" inputmode="decimal" step="any"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Waste</h2>
+<label for="waste">Waste amount</label>
+<div class="pre"><b>$</b><input id="waste" type="number" inputmode="decimal" step="any" min="0"></div>
+</div>
+
+<div class="card">
+<h2>Daily checks</h2>
+<label for="checks">Number of daily CASY &amp; GoodFood checks completed (target 3)</label>
+<input id="checks" type="number" inputmode="numeric" step="1" min="0">
+</div>
+
+<div class="card">
+<h2>Comments</h2>
+<textarea id="comments" aria-label="Comments" placeholder="Anything to note for the day?"></textarea>
+</div>
+
+<div class="card">
+<h2>Report preview</h2>
+<pre id="preview"></pre>
+</div>
+
+<button class="p" id="pdf">Create PDF</button>
+<button class="s" id="save">Save report</button>
+<button class="s" id="copy">Copy report</button>
+<button class="c" id="new">Clear and start new report</button>
+<p id="msg" role="status"></p>
+
+<div class="card" style="margin-top:12px">
+<h2>Saved reports</h2>
+<div id="hist"></div>
+</div>
+</div>
+<script>
+var K="dailyreport1",H={},IDS=["forecast","actual","atv","atvi","vis","visi","waste","checks","comments"];
+try{H=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){H={}}
+function $(s){return document.querySelector(s)}
+function g(id){var v=$("#"+id).value;return v===""||isNaN(parseFloat(v))?null:parseFloat(v)}
+function today(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function dt(s){return new Date(s+"T12:00:00")}
+function longDate(s){return s?dt(s).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"No date"}
+function shortDate(s){return dt(s).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function money(n,fx){return n==null?"-":"$"+n.toLocaleString("en-AU",{minimumFractionDigits:fx?2:0,maximumFractionDigits:2})}
+function num(n){return n==null?"-":n.toLocaleString("en-AU",{maximumFractionDigits:2})}
+function variance(){
+var f=g("forecast"),a=g("actual");if(f==null||a==null)return null;
+var d=a-f,s=d>=0?"+":"-",pc=f?s+Math.abs(d/f*100).toFixed(1)+"%":"n/a";
+return{d:d,txt:s+"$"+Math.abs(d).toLocaleString("en-AU",{maximumFractionDigits:2})+" ("+pc+")"}
+}
+function report(){
+var v=variance(),c=$("#comments").value.trim();
+return["Daily Report",longDate($("#date").value),"",
+"Sales forecast: "+money(g("forecast")),
+"Actual sales: "+money(g("actual"))+(v?" | vs forecast "+v.txt:""),
+"ATV: "+money(g("atv"),1),
+"ATV index: "+num(g("atvi")),
+"Visitors: "+num(g("vis")),
+"Visitors index: "+num(g("visi")),
+"Waste: "+money(g("waste")),
+"CASY & GoodFood checks: "+(g("checks")==null?"-":num(g("checks"))+" (target 3)"),
+"","Comments: "+(c||"None")].join("\n")
+}
+function upd(){
+var d=$("#date").value;$("#day").textContent=d?dt(d).toLocaleDateString("en-AU",{weekday:"long"}):"";
+var v=variance(),el=$("#var");
+el.textContent=v?"Variance to forecast: "+v.txt:"";el.className="var "+(v?(v.d>=0?"pos":"neg"):"");
+$("#preview").textContent=report();
+}
+function fill(o){IDS.forEach(function(id){$("#"+id).value=o&&o[id]!=null?o[id]:""})}
+function msg(t,bad){var m=$("#msg");m.textContent=t;m.className=bad?"bad":""}
+function persist(){try{localStorage.setItem(K,JSON.stringify(H));return true}catch(e){return false}}
+function hist(){
+var ks=Object.keys(H).sort().reverse().slice(0,30),h="";
+if(!ks.length)h='<p class="empty">No saved reports yet.</p>';
+ks.forEach(function(k){h+='<div class="h"><button data-l="'+k+'">'+shortDate(k)+" | "+money(parseFloat(H[k].actual)||null)+'</button><button class="x" data-d="'+k+'" aria-label="Delete report">×</button></div>'});
+$("#hist").innerHTML=h;
+}
+$("#date").addEventListener("change",function(){var d=this.value;fill(H[d]);upd();msg("")});
+IDS.forEach(function(id){$("#"+id).addEventListener("input",upd)});
+$("#save").addEventListener("click",function(){
+var d=$("#date").value;if(!d){msg("Choose a date first.",1);return}
+var o={};IDS.forEach(function(id){o[id]=$("#"+id).value});H[d]=o;
+if(persist()){hist();msg("Saved for "+shortDate(d)+".")}else msg("Could not save on this device.",1)
+});
+$("#hist").addEventListener("click",function(e){
+var l=e.target.closest("[data-l]"),x=e.target.closest("[data-d]");
+if(l){$("#date").value=l.dataset.l;fill(H[l.dataset.l]);upd();msg("Loaded "+shortDate(l.dataset.l)+".");window.scrollTo(0,0)}
+if(x){delete H[x.dataset.d];persist();hist()}
+});
+$("#copy").addEventListener("click",function(){
+var t=report();
+function ok(){msg("Copied. Paste it into your group chat.")}
+function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand("copy")}catch(e){}ta.remove();if(r)ok();else msg("Copy was blocked. Press and hold the preview text to copy it.",1)}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+});
+var armed=0;
+$("#new").addEventListener("click",function(){
+var b=this,has=IDS.some(function(id){return $("#"+id).value!==""});
+if(has&&!armed){armed=1;b.textContent="Tap again to clear all fields";b.style.color="var(--bad)";setTimeout(function(){armed=0;b.textContent="Clear and start new report";b.style.color=""},4000);return}
+armed=0;b.textContent="Clear and start new report";b.style.color="";
+$("#date").value=today();fill(null);upd();msg("Cleared. Ready for a new report.")
+});
+function p2(n){return(n<10?"0":"")+n}
+async function makePdf(){
+var J=window.jspdf&&window.jspdf.jsPDF;
+if(!J){msg("The PDF tool did not load. Close and reopen the app.",1);return}
+var d0=$("#date").value;if(!d0){msg("Choose a date first.",1);return}
+var dl=null;try{dl=window.claude&&await window.claude.use("downloads")}catch(e){}
+var title="IFSTempe Daily Report ("+dt(d0).toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})+")";
+var d=new J({unit:"mm",format:"a4"}),M=14,CW=182,y=0,now=new Date();
+var BLUE=[0,51,153],GREY=[95,102,112],INK=[26,26,26],GREEN=[31,122,77],RED=[179,38,30];
+function setc(c){d.setTextColor(c[0],c[1],c[2])}
+d.setFont("helvetica","bold");d.setFontSize(20);setc(BLUE);d.text(title,M,20);
+d.setFont("helvetica","normal");d.setFontSize(11);setc(GREY);d.text(dt(d0).toLocaleDateString("en-AU",{weekday:"long"}),M,27);
+d.setFillColor(255,204,0);d.rect(M,31,CW,1.2,"F");y=43;
+function head(t){d.setFont("helvetica","bold");d.setFontSize(12);setc(BLUE);d.text(t,M,y);d.setFillColor(0,51,153);d.rect(M,y+2,CW,0.5,"F");y+=11}
+function row(l,v,c){d.setFont("helvetica","normal");d.setFontSize(11);setc(GREY);d.text(l,M,y);d.setFont("helvetica","bold");setc(c||INK);d.text(String(v),M+62,y);y+=8}
+head("Sales");row("Sales forecast",money(g("forecast")));row("Actual sales",money(g("actual")));
+var v=variance();row("Variance to forecast",v?v.txt:"-",v?(v.d>=0?GREEN:RED):INK);y+=6;
+head("Customers");row("ATV",money(g("atv"),1));row("ATV index",num(g("atvi")));row("Number of visitors",num(g("vis")));row("Visitors index",num(g("visi")));y+=6;
+head("Waste");row("Waste amount",money(g("waste")));y+=6;
+head("Daily checks");row("CASY & GoodFood checks",g("checks")==null?"-":num(g("checks"))+" (target 3)");y+=6;
+head("Comments");
+var c=$("#comments").value.trim();d.setFont("helvetica","normal");d.setFontSize(11);setc(INK);
+d.splitTextToSize(c||"None",CW).forEach(function(l){if(y>278){d.addPage();y=20}d.text(l,M,y);y+=5.5});
+var n=d.getNumberOfPages();
+for(var i=1;i<=n;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);setc([120,120,120]);d.text(title+" | Page "+i+" of "+n,M,291)}
+var blob=d.output("blob"),fn=title+".pdf";
+if(dl){try{await dl.save({filename:fn,data:blob});msg("PDF ready to share.");return}catch(e){if(e&&e.code==="declined"){msg("Save cancelled.");return}}}
+try{var file=new File([blob],fn,{type:"application/pdf"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title});msg("PDF ready to share.");return}}
+catch(e){if(e&&e.name==="AbortError"){msg("Share cancelled.");return}}
+try{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},10000);msg("PDF saved to your downloads.")}
+catch(e){msg("Could not save the PDF. Try again.",1)}
+}
+$("#pdf").addEventListener("click",function(){var b=this;b.disabled=true;makePdf().then(function(){b.disabled=false},function(){msg("Something went wrong building the PDF.",1);b.disabled=false})});
+$("#date").value=today();fill(H[today()]);upd();hist();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
